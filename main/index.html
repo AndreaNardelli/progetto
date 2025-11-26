@@ -1,0 +1,32 @@
+esp_err_t captive_get_handler(httpd_req_t *req)
+{
+    const char *page =
+        "<html>"
+        "<head><title>Login</title></head>"
+        "<body>"
+        "<h2>Benvenuto!</h2>"
+        "<p>Per continuare premi il pulsante</p>"
+        "<form action=\"/ok\"><button type=\"submit\">Continua</button></form>"
+        "</body></html>";
+
+    httpd_resp_set_type(req, "text/html");
+    httpd_resp_send(req, page, strlen(page));
+    return ESP_OK;
+}
+
+httpd_handle_t start_webserver(void)
+{
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+    httpd_handle_t server = NULL;
+
+    if (httpd_start(&server, &config) == ESP_OK)
+    {
+        httpd_uri_t captive = {
+            .uri       = "/",
+            .method    = HTTP_GET,
+            .handler   = captive_get_handler
+        };
+        httpd_register_uri_handler(server, &captive);
+    }
+    return server;
+}
